@@ -218,8 +218,11 @@ function renderLegend(){legend.innerHTML='';lgKey=undefined;
   legend.append(bar,nums,ends);legend.setAttribute('aria-label','Map legend: the greener a region, the larger the share of the Eybna catalog available there, from grey (no catalog products) to bright green (full catalog).');}
 // outline the legend step that matches the region under the pointer
 function legendMark(k){if(k===lgKey)return;lgKey=k;const c=k?fillFor(k):null;legend.querySelectorAll('i').forEach(i=>i.classList.toggle('on',i.dataset.c===c));}
+// the timeline bar is sticky to the viewport bottom and can cover the bottom of the stage (short windows, or a site header above the tool): lift the legend so it always sits just above the bar
+const stageEl=canvas.parentNode,tlbar=root.querySelector('.tlbar');let lgLift=-1;
+function legendDock(){const s=stageEl.getBoundingClientRect(),t=tlbar.getBoundingClientRect();const b=Math.round(Math.max(0,Math.min(s.bottom-t.top,s.height-legend.offsetHeight-28)));if(b!==lgLift){lgLift=b;legend.style.transform=b?'translateY(-'+b+'px)':'';}}
 
-let lastF=0;function frame(t){requestAnimationFrame(frame);
+let lastF=0;function frame(t){requestAnimationFrame(frame);legendDock();
   if(t-lastF<30)return;const dt=Math.min(100,t-lastF);lastF=t;
   if(!reduce&&!anim&&performance.now()-st.idle>6000){st.rot[0]+=0.0035*dt;}
   drawSky(t);render(t);}
